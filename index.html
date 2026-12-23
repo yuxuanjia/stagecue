@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width, initial-scale=1"
+  />
+  <title>StageCue • Afterglow</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      background: #101116;
+      color: #ececf3;
+      font: 14px system-ui;
+      margin: 0;
+    }
+    main {
+      width: min(1120px, 95%);
+      margin: auto;
+    }
+    header,
+    nav,
+    .row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    header {
+      padding: 20px 0;
+    }
+    b {
+      font-size: 21px;
+      letter-spacing: -1px;
+    }
+    small,
+    output {
+      font: 12px monospace;
+      letter-spacing: 1px;
+      color: #bcc0ce;
+    }
+    button,
+    .file,
+    input,
+    select {
+      background: #292b35;
+      color: inherit;
+      font: inherit;
+      border: none;
+      padding: 9px 12px;
+      border-radius: 7px;
+      min-width: 0;
+    }
+    button,
+    .file {
+      cursor: pointer;
+    }
+    button:hover,
+    .file:hover {
+      background: #454856;
+    }
+    .push {
+      margin-left: auto;
+    }
+    section {
+      display: grid;
+      grid-template-columns: 1fr 274px;
+      gap: 14px;
+    }
+    aside,
+    article {
+      background: #1b1d25;
+      border: 1px solid #30323c;
+      border-radius: 14px;
+      padding: 18px;
+    }
+    canvas {
+      width: 100%;
+      height: 100%;
+      position: absolute;
+      object-fit: contain;
+      background: black;
+      border-radius: 14px;
+    }
+    figure {
+      margin: 0;
+      position: relative;
+      min-height: 320px;
+    }
+    figure small {
+      position: absolute;
+      top: 16px;
+      left: 18px;
+    }
+    aside label {
+      display: grid;
+      grid-template-columns: 90px 1fr;
+      align-items: center;
+      margin-top: 12px;
+      color: #bec3d1;
+    }
+    input[type="color"] {
+      padding: 2px;
+      width: 100%;
+      height: 32px;
+    }
+    input[type="range"] {
+      padding: 0;
+      width: 100%;
+      accent-color: #b7a0ff;
+    }
+    article {
+      margin: 14px 0;
+    }
+    nav {
+      margin-bottom: 16px;
+    }
+    #play {
+      background: #c5b5ff;
+      color: #161323;
+      font-weight: 650;
+      width: 95px;
+    }
+    #clock {
+      color: white;
+      font-size: 18px;
+    }
+    .lane,
+    #ruler {
+      position: relative;
+      margin-left: 74px;
+      height: 50px;
+      background: repeating-linear-gradient(
+        90deg,
+        #363947 0 1px,
+        transparent 1px 16.66667%
+      );
+      border-top: 1px solid #323540;
+    }
+    .lane span {
+      position: absolute;
+      left: -74px;
+      top: 15px;
+    }
+    .block {
+      position: absolute;
+      top: 5px;
+      height: 39px;
+      color: #11141e;
+      font-weight: 600;
+      overflow: hidden;
+      text-align: left;
+      white-space: nowrap;
+      touch-action: none;
+      padding: 0 8px;
+      cursor: grab;
+    }
+    .selected {
+      outline: 2px solid white;
+      outline-offset: 1px;
+      z-index: 1;
+    }
+    #ruler {
+      height: 28px;
+      cursor: pointer;
+      background: none;
+      border: none;
+      display: flex;
+      justify-content: space-between;
+      font: 12px monospace;
+      color: #acafbf;
+    }
+    #lanes {
+      position: relative;
+    }
+    #needle {
+      position: absolute;
+      top: 19px;
+      bottom: 0;
+      width: 2px;
+      background: white;
+      z-index: 2;
+      pointer-events: none;
+    }
+    #needle:before {
+      content: "";
+      position: absolute;
+      left: -4px;
+      border: 5px solid transparent;
+      border-top-color: white;
+    }
+    footer {
+      color: #b7bbca;
+      padding: 0 0 18px;
+    }
+    #message {
+      color: #ffc78a;
+    }
+    @media (max-width: 730px) {
+      section {
+        grid-template-columns: 1fr;
+      }
+      figure {
+        min-height: 0;
+        aspect-ratio: 2;
+      }
+      article {
+        padding: 10px;
+      }
+      header small {
+        display: none;
+      }
+      .lane,
+      #ruler {
+        margin-left: 48px;
+      }
+      .lane span {
+        left: -48px;
+        font-size: 12px;
+      }
+      .block {
+        font-size: 11px;
+        padding: 2px;
+      }
+    }
+  </style>
+  <main>
+    <header>
+      <b>◩ StageCue</b><small> / AFTERGLOW</small
+      ><label class="file push"
+        >Import JSON<input hidden type="file" id="load" accept=".json" /></label
+      ><button id="save">Export JSON</button>
+    </header>
+    <section>
+      <figure>
+        <canvas width="1440" height="720"></canvas
+        ><small>● REHEARSAL VIEW</small>
+      </figure>
+      <aside>
+        <div class="row">
+          <small>CUE EDITOR</small
+          ><button class="push" id="remove">Delete</button>
+        </div>
+        <label>Name<input id="name" maxlength="32" /></label
+        ><label
+          >Track<select id="track">
+            <option>Light</option>
+            <option>Sound</option>
+            <option>Video</option>
+          </select></label
+        >
+        <label
+          >Start (s)<input id="start" type="number" min="0" step=".1"
+        /></label>
+        <label
+          >Length (s)<input id="duration" type="number" min="1" step=".1"
+        /></label>
+        <label
+          >Fade (s)<input id="fade" type="number" min="0" step=".1"
+        /></label>
+        <label
+          >Level<input id="level" type="range" min="0" max="1" step=".01"
+        /></label>
+        <label>Colour<input type="color" id="color" /></label>
+      </aside>
+    </section>
+    <article>
+      <nav>
+        <button id="play">▶ Play</button
+        ><button id="reset" aria-label="Rewind">↤</button
+        ><output id="clock"></output><small>/ 30.0 s</small
+        ><button id="add" class="push">+ Cue</button
+        ><label class="file"
+          >Load video<input hidden type="file" accept="video/*" id="movie"
+        /></label>
+      </nav>
+      <div id="lanes">
+        <div id="ruler"></div>
+        <div class="lane"><span>Light</span></div>
+        <div class="lane"><span>Sound</span></div>
+        <div class="lane"><span>Video</span></div>
+        <div id="needle"></div>
+      </div>
+    </article>
+    <footer>
+      <span role="status" id="message"></span> Drag blocks to retime · Click the
+      ruler to seek · Space to play · Video uses a procedural backdrop until you
+      load a clip
+    </footer>
+    <video hidden muted playsinline loop></video>
+  </main>
+  <script type="module">
+    /* inline */
+  </script>
+</html>
